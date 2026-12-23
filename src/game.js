@@ -22,7 +22,9 @@
     legend1:"小船按白色三角指向出发，每拍前进一格，遇到风标就按箭头转向。",
     legend2:"点击风标顺时针旋转，右击或 Shift + 点击逆转。调整好后，选择「扬帆出发」。",
     legend3:"把船送到同色、同符号的灯塔。船只不能相撞，也不能在同一拍互换位置。",
-    legend4:"绕开礁石和岛屿，不要驶出海图。失败后拖动回放条，查看是哪一步出错。",
+    legend4:"绕开岛礁，不要驶出海图。航行结束后拖动回放条，或用两侧箭头逐拍查看船位和转向。",
+    menu:"游戏菜单",stepBack:"上一拍",stepNext:"下一拍",atBeat:(i,n)=>"第 "+i+" 拍，共 "+n+" 拍",
+    review:(where,d,home,turned,star)=>where+" "+(home?"已靠岸":(turned?"转向":"向")+d)+(star?" · 拾到海星":""),
     legend5:"所有船只靠岸即可过关。途中收集全部海星，可获得满星记录。",
     keys:"快捷键：空格扬帆 / 停止，Z 撤销，H 提示，R 重置。可切换为快速或即时回放。",
     saved:"进度保存在本机浏览器。",unsaved:"存储不可用，本次记录仅保留至页面关闭。",
@@ -53,7 +55,9 @@
     legend1:"The white triangle shows the initial direction. Each boat moves one square per beat, turning at vanes.",
     legend2:"Tap a vane to rotate clockwise. Right-click or Shift + click to reverse it. Then set sail.",
     legend3:"Match each boat to its own lighthouse. Boats may not meet or swap places on the same beat.",
-    legend4:"Stay clear of land and the edges of the chart. Drag the replay slider to review a voyage.",
+    legend4:"Stay clear of land and the edges. After sailing, drag the slider or use its arrows to review positions and turns beat by beat.",
+    menu:"Game menu",stepBack:"Previous beat",stepNext:"Next beat",atBeat:(i,n)=>"Beat "+i+" of "+n,
+    review:(where,d,home,turned,star)=>where+" "+(home?"docked":(turned?"turned ":"heading ")+d)+(star?" · star collected":""),
     legend5:"Bring the fleet home to win. Visit every star along the way for a perfect voyage.",
     keys:"Keys: Space sails or stops. Z undoes, H hints, R resets. Speed can be set to fast or instant.",
     saved:"Progress is saved in this browser.",unsaved:"Storage unavailable. Progress lasts until you close this page.",
@@ -117,7 +121,8 @@
       if(el.tagName==="SPAN"&&el.dataset.icon)el.innerHTML=A.icon(el.dataset.icon)+t[el.dataset.t];
       else el.textContent=t[el.dataset.t];
     });
-    for(const id of ["atlas","daily","help","prev","next","close","frame","lang"])label(id,id==="frame"?t.replay:t[id]);
+    document.querySelector("nav").setAttribute("aria-label",t.menu);
+    for(const id of ["atlas","daily","help","prev","next","close","frame","lang","stepBack","stepNext"])label(id,id==="frame"?t.replay:t[id]);
     $("lang").textContent=t===zh?"EN":"中文";
     showSettings();
   }
@@ -228,10 +233,17 @@
     $("alert").innerHTML=run&&!run.won&&!playing&&beat===run.frames.length-1&&run.place!=null?
       A.placed(run.place,'<circle r="46" fill="#e1513326" stroke="#ffdf8e" stroke-width="6" stroke-dasharray="10 6"/><circle cx="25" cy="-25" r="17" fill="#ac321b" stroke="#fff3d0" stroke-width="3"/><path d="M18 -32L32 -18M18 -18L32 -32" stroke="#fff3d0" stroke-width="4" stroke-linecap="round"/>'):"";
     $("replay").hidden=!run||playing||run.frames.length<2;
-    if(run){
-      $("frame").max=run.frames.length-1;
+    if(!$("replay").hidden){
+      const last=run.frames.length-1;
+      $("frame").max=last;
       $("frame").value=beat;
-      $("beat").textContent=beat+"/"+(run.frames.length-1);
+      $("frame").setAttribute("aria-valuetext",t.atBeat(beat,last));
+      $("beat").textContent=beat+"/"+last;
+      $("stepBack").disabled=beat===0;
+      $("stepNext").disabled=beat===last;
+      $("beatNote").textContent=S.review(run,beat).map((b,i)=>
+        t.marks[i]+" "+t.review(coord(b.at),t.direction[b.facing],b.home,b.turned,b.star)
+      ).join("  /  ");
     }
   }
   function update(){
@@ -365,7 +377,13 @@
   $("speed").onclick=()=>{speed=(speed+1)%3;book.speed=speed;save();showSettings()};
   $("prev").onclick=()=>start(S.level(chart.day?S.names.length-1:chart.index-1));
   $("next").onclick=()=>start(S.level(chart.day?0:chart.index+1));
-  $("frame").oninput=()=>{beat=Number($("frame").value);replay()};
+  function seek(tick){
+    if(!run||playing||tick<0||tick>=run.frames.length)return;
+    beat=tick;replay();
+  }
+  $("frame").oninput=()=>seek(Number($("frame").value));
+  $("stepBack").onclick=()=>seek(beat-1);
+  $("stepNext").onclick=()=>seek(beat+1);
   $("undo").onclick=undo;
   $("reset").onclick=reset;
   $("hint").onclick=hint;

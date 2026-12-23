@@ -12,7 +12,7 @@ Open **index.html** in a modern browser, or open the standalone **driftregatta.h
 
 1. The small white triangle is a boat's starting direction. Tap a gold vane to rotate it clockwise. Right-click or Shift-click for counterclockwise.
 2. **Set sail** advances every moving boat one square per beat. Entering a vane changes the *next* move. A matching lighthouse takes that boat out of play.
-3. Collect all stars for a perfect result. If you run into land, another slip, a collision, the edge or a loop, scrub the replay to see why. Each hint changes one useful vane and can be undone.
+3. Collect all stars for a perfect result. If you run into land, another slip, a collision, the edge or a loop, scrub the replay to see why. Use the arrows beside the slider to step one beat at a time. The readout shows each boat’s position, heading, turns, stars and docking. Each hint changes one useful vane and can be undone.
 
 Try `L01:3` in **Route code**. It recreates the first chart. One clockwise tap should bring the boat home. Share a code to reproduce a layout and wind settings, not a score. The daily chart uses the device's local calendar date, not a remote service.
 

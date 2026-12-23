@@ -98,6 +98,17 @@
     }
     return result("loop");
   }
+  // A replay is read-only. Report only events earned on this beat, not
+  // stars passed earlier or turns the boat has not taken yet.
+  function review(run,tick) {
+    if(!Number.isInteger(tick)||tick<0||tick>=run.frames.length)throw new RangeError("Invalid beat");
+    const previous=run.frames[tick-1];
+    return run.frames[tick].map(({at,facing,home},i)=>({
+      at,facing,home,
+      turned:!!previous&&previous[i].facing!==facing,
+      star:run.flashes.some(f=>f.tick===tick&&f.at===at)
+    }));
+  }
   function pathFrom(points) {
     const result=[cell(...points[0])];
     for(let i=1;i<points.length;i++) {
@@ -179,6 +190,7 @@
     return {...chart,day};
   }
   function turn(chart,headings,index,clockwise=true) {
+    if(typeof clockwise!=="boolean")throw new TypeError("Invalid direction");
     if(!Number.isInteger(index)||index<0||index>=chart.vanes.length)throw Error("Unknown vane");
     validate(chart,headings);
     const fresh=headings.slice();
@@ -208,5 +220,5 @@
     validate(chart,headings);
     return {chart,headings};
   }
-  return Object.freeze({N,names,xy,cell,next,turn,hint,level,daily,simulate,stamp,readStamp});
+  return Object.freeze({N,names,xy,cell,next,turn,hint,level,daily,simulate,review,stamp,readStamp});
 });

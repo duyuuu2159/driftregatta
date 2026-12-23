@@ -22,7 +22,7 @@
       </svg>
       <span>Drift <i>Regatta</i></span>
     </div>
-    <nav aria-label="Menu">
+    <nav aria-label="游戏菜单">
       <button id="atlas" data-icon="map"><span data-t="atlas">海图册</span></button>
       <button id="daily" data-icon="sun"><span data-t="daily">每日航线</span></button>
       <button id="help" data-icon="help"><span data-t="help">玩法</span></button>
@@ -56,9 +56,13 @@
       <div class="status">
         <p id="message" role="status" aria-live="polite"></p>
         <div id="replay" hidden>
-          <span data-t="replay">航迹</span>
-          <input id="frame" type="range" aria-label="Replay" min="0" max="1" value="0">
-          <output id="beat" for="frame"></output>
+          <div class="transport">
+            <button id="stepBack" data-icon="back" aria-label="上一拍"></button>
+            <input id="frame" type="range" aria-label="回放" min="0" max="1" value="0">
+            <button id="stepNext" data-icon="forward" aria-label="下一拍"></button>
+            <span id="beat" aria-hidden="true"></span>
+          </div>
+          <p id="beatNote" role="status" aria-atomic="true"></p>
         </div>
       </div>
       <div class="ledger">

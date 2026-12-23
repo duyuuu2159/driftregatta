@@ -41,6 +41,10 @@ if(dir)fs.mkdirSync(dir,{recursive:true});
     await p.locator("#frame").fill("1");
     assert.equal(await txt("stars"),"0/1");
     assert.equal(await txt("beat"),"1/8");
+    await click("stepBack");assert.equal(await txt("beat"),"0/8");
+    assert.ok(await p.isDisabled("#stepBack"));
+    await click("stepNext");assert.match(await txt("beatNote"),/B5/);
+    await p.locator("#frame").fill("3");assert.match(await txt("beatNote"),/D5.*海星/);
     await p.click("#wind0",{button:"right"});
     assert.match(await p.getAttribute("#wind0","title"),/下/);
     await p.keyboard.press("z");
@@ -87,6 +91,7 @@ if(dir)fs.mkdirSync(dir,{recursive:true});
         const board=document.getElementById("sea").getBoundingClientRect();
         if(board.left<0||board.right>innerWidth||Math.abs(board.width-board.height)>1)bad.push("chart");
         for(const el of document.querySelectorAll("main button,header button")){
+          if(el.closest("[hidden]"))continue;
           const r=el.getBoundingClientRect();
           if(r.right>innerWidth+1||r.left<0||r.width<28||r.height<28||el.scrollWidth>el.clientWidth+3)bad.push(el.id);
         }
@@ -113,6 +118,8 @@ if(dir)fs.mkdirSync(dir,{recursive:true});
     await q.tap("[data-index='0']");
     await q.tap("#wind0");await q.tap("#launch");
     assert.equal(await q.getAttribute("#message","data-kind"),"won");
+    await q.tap("#stepBack");assert.match(await q.innerText("#beatNote"),/E3/);
+    await q.tap("#stepNext");assert.ok(await q.isDisabled("#stepNext"));
     if(dir)await q.screenshot({path:path.join(dir,"touch.png"),fullPage:true});
     assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
     console.log("PASS: 18/18 full-star routes, real sail/stop, failure scrub, backturn, hints, daily, code, progress, touch without storage; "+sizes.length+" viewports; no HTTP requests or page exceptions.");

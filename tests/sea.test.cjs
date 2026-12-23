@@ -1,7 +1,7 @@
 "use strict";
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
-const {N,cell,xy,next,level,names,daily,turn,hint,simulate,stamp,readStamp}=require("../src/sea.js");
+const {N,cell,xy,next,level,names,daily,turn,hint,simulate,review,stamp,readStamp}=require("../src/sea.js");
 function example(overrides={}) {
   return {boats:[{start:0,facing:1,dock:5}],rocks:[],vanes:[],stars:[],initial:[],...overrides};
 }
@@ -30,6 +30,26 @@ test("a single clockwise tap solves the opening puzzle",()=>{
   assert.equal(result.frames.length,8);
   assert.equal(JSON.stringify(c),original);
   assert.deepEqual(result.flashes,[{at:31,tick:3}]);
+});
+test("replay reports star, turn and docking only when they happen",()=>{
+  const c=level(0),run=simulate(c,c.solution),before=JSON.stringify(run);
+  assert.equal(review(run,0)[0].turned,false);
+  assert.equal(review(run,3)[0].star,true);
+  assert.equal(review(run,4)[0].star,false);
+  assert.equal(review(run,4)[0].turned,false);
+  assert.equal(review(run,5)[0].turned,true);
+  assert.equal(review(run,7)[0].home,true);
+  assert.equal(JSON.stringify(run),before);
+});
+test("a collision awards no star and each boat is separately described",()=>{
+  const run=simulate(example({boats:[{start:0,facing:1,dock:5},{start:2,facing:3,dock:7}],stars:[1]}));
+  assert.deepEqual(review(run,1).map(b=>[b.at,b.facing,b.star]),[[1,1,false],[1,3,false]]);
+});
+test("replay rejects nonexistent frames and never mutates boat data",()=>{
+  const run=simulate(level(0));
+  for(const n of [-1,0.5,"1",NaN,run.frames.length])assert.throws(()=>review(run,n),RangeError);
+  review(run,0)[0].at=99;
+  assert.notEqual(run.frames[0][0].at,99);
 });
 test("undo turns and a full rotation restore input",()=>{
   const c=level(6), a=turn(c,c.initial,1);
@@ -156,4 +176,11 @@ test("a short route code restores the precise heading sequence offline",()=>{
 });
 test("malformed or wrong-length route codes never silently open a different voyage",()=>{
   for(const text of ["","L99:1","L00:0","L01:44","L18:000","D20260431:002","L01:3+","L01:0<script>",null])assert.throws(()=>readStamp(text));
+});
+test("vane turns require an explicit boolean direction",()=>{
+  const chart=level(0),forward=turn(chart,chart.initial,0,true);
+  assert.deepEqual(turn(chart,chart.initial,0),forward);
+  assert.notDeepEqual(turn(chart,chart.initial,0,false),forward);
+  for(const direction of ["false",0,1,null])
+    assert.throws(()=>turn(chart,chart.initial,0,direction),TypeError);
 });

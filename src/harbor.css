@@ -66,7 +66,7 @@ main{
 .p1{left:1.7%;top:1.7%}.p2{right:1.7%;top:1.7%}.p3{left:1.7%;bottom:1.7%}.p4{right:1.7%;bottom:1.7%}
 .title,.console,.art{grid-column:2}
 .title{padding-top:6px;width:100%}
-.folio,.step,.actions,.extras,.dialog-head,#replay{display:flex;align-items:center;justify-content:space-between}
+.folio,.step,.actions,.extras,.dialog-head,.transport{display:flex;align-items:center;justify-content:space-between}
 #number{color:var(--rust);font:700 14px/1.1 Consolas,monospace;letter-spacing:.09em}
 .step{gap:8px}
 .step button{border:1px solid var(--line);border-radius:50%;width:36px;height:36px}
@@ -77,8 +77,11 @@ h1{font-size:clamp(42px,4vw,63px);line-height:1.16;margin:14px 0 18px;letter-spa
 .status{min-height:82px;color:var(--text);line-height:1.75;font-size:17px}
 #message[data-kind=error]{color:#a6371c}
 #message[data-kind=won]{color:#10604f;font-weight:650}
-#replay{height:32px;gap:10px;color:var(--text);font:13px Consolas,"Microsoft YaHei",monospace}
-#frame{flex:1;min-width:0;accent-color:var(--sea);cursor:pointer}
+#replay{margin-top:8px;color:var(--text);font-size:14px;line-height:1.55}
+.transport{gap:8px;margin-bottom:5px}
+.transport button{width:40px;height:40px;border:1px solid var(--line);border-radius:50%}
+#beat{font:600 14px Consolas,monospace;font-variant-numeric:tabular-nums}
+#frame{flex:1;min-width:0;width:0;height:40px;accent-color:var(--sea);cursor:pointer}
 .ledger{display:flex;justify-content:space-between;border-block:1px solid var(--line);padding:16px 0;margin:12px 0 24px}
 .ledger p{display:flex;align-items:center;flex-direction:column;gap:6px;flex:1}
 .ledger p+p{border-left:1px dashed var(--line)}
