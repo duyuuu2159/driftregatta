@@ -1,3 +1,5 @@
+> **维护地址已变更。** [查看新版源码和文档](https://github.com/duyuuu2159/duyu-offline/blob/main/apps/driftregatta/README.zh-CN.md) · 本仓库保留原有版本与提交记录。
+
 # 风帆小径 · Drift Regatta
 
 [English](README.md) · [规则与数据结构](docs/rules.md) · [MIT](LICENSE)

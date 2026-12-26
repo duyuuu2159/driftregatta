@@ -1,3 +1,5 @@
+> **Development has moved.** [Open the maintained project](https://github.com/duyuuu2159/duyu-offline/tree/main/apps/driftregatta). This repository preserves the original versions and history.
+
 # Drift Regatta
 
 [简体中文](README.zh-CN.md) · [Simulation notes](docs/rules.md) · [MIT](LICENSE)
